@@ -1,5 +1,5 @@
-/* Nursery Beats — app-shell cache; audio/API stay network-only */
-const CACHE = 'nursery-beats-shell-v2';
+/* Nursery Beats — network-first shell; audio stays network-only */
+const CACHE = 'nursery-beats-shell-v3';
 const SHELL = [
   './',
   './index.html',
@@ -36,21 +36,19 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache API or audio
+  // Never intercept API or audio
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/audio/')) {
     return;
   }
 
+  // Network-first so app.js / files.json updates are not stuck behind an old cache
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const network = fetch(req).then((res) => {
-        if (res.ok && (url.pathname.endsWith('.html') || url.pathname.endsWith('.css') || url.pathname.endsWith('.js') || url.pathname.endsWith('.png') || url.pathname.endsWith('.webmanifest') || url.pathname === '/' || url.pathname.endsWith('/'))) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || network;
-    })
+    fetch(req).then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+      }
+      return res;
+    }).catch(() => caches.match(req))
   );
 });
