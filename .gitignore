@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+
+# Huge / local-only audio (exceed GitHub & Cloudflare Pages limits)
+midi_wav/
+midi/
+raw_audio/
+drums/
+beats_json/
+privacy-site/
+
+# Experimental loop folders (production uses nursery-rhyme + beats)
+roop/
+roop_fixed/
+roop_short/
+roop_stricttempo/
+roop_veryshort/

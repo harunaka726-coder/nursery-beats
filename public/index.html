@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nursery Beats</title>
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nursery Beats">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-home">
+<main class="shell">
+  <header class="topbar">
+    <div class="brand-lockup">
+      <img class="app-icon" src="logo.png" width="40" height="40" alt="">
+      <h1>Nursery Beats</h1>
+    </div>
+    <a class="text-link" href="how-to.html">How to play</a>
+  </header>
+
+  <section class="lists">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Song <small id="roopCount"></small></h2>
+        <div class="icon-row">
+          <button id="roopMute" class="icon-btn" title="Song on/off" aria-pressed="false" aria-label="Song mute">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a3.5 3.5 0 0 0-1.8-3.1v6.1A3.5 3.5 0 0 0 16.5 12zm0-7.2v2.1a5.5 5.5 0 0 1 0 10.2v2.1a7.5 7.5 0 0 0 0-14.4z"/></svg>
+          </button>
+          <button id="randRoop" class="icon-btn" title="Random song" aria-label="Random song">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+          </button>
+        </div>
+      </div>
+      <ul id="roopList" class="list desktop-list"></ul>
+      <button type="button" id="roopPickBtn" class="mobile-pick-btn" aria-label="Choose song">Choose song</button>
+      <div class="now" id="roopNow">—</div>
+      <div class="info" id="roopInfo"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Beat <small id="beatCount"></small></h2>
+        <div class="icon-row">
+          <button id="beatMute" class="icon-btn" title="Beat on/off" aria-pressed="false" aria-label="Beat mute">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a3.5 3.5 0 0 0-1.8-3.1v6.1A3.5 3.5 0 0 0 16.5 12zm0-7.2v2.1a5.5 5.5 0 0 1 0 10.2v2.1a7.5 7.5 0 0 0 0-14.4z"/></svg>
+          </button>
+          <button id="randBeat" class="icon-btn" title="Random beat" aria-label="Random beat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+          </button>
+        </div>
+      </div>
+      <ul id="beatList" class="list desktop-list"></ul>
+      <button type="button" id="beatPickBtn" class="mobile-pick-btn" aria-label="Choose beat">Choose beat</button>
+      <div class="now" id="beatNow">—</div>
+      <div class="info" id="beatsInfo"></div>
+    </div>
+  </section>
+
+  <section class="transport">
+    <button id="shuffle" class="icon-btn lg" title="Shuffle both" aria-label="Shuffle">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+    </button>
+    <button id="play" class="icon-btn lg filled" title="Play" aria-label="Play">
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>
+    </button>
+    <button id="favAdd" class="icon-btn lg" title="Save favorite" aria-label="Save">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5zM7 12h10v1.5H7V12zm0 3.5h10V17H7v-1.5z"/></svg>
+    </button>
+  </section>
+
+  <section class="mix-panel" id="mixPanel">
+    <button type="button" class="accordion-head mobile-only" id="mixToggle" aria-expanded="false">
+      <span>Controls</span>
+      <span class="chev" aria-hidden="true">›</span>
+    </button>
+    <div class="accordion-body" id="mixBody">
+      <div class="sync">
+        <span class="sync-label">Sync</span>
+        <select id="syncMode" aria-label="Sync mode">
+          <option value="auto" selected>Auto</option>
+          <option value="beat">Beat base</option>
+          <option value="roop">Song base</option>
+          <option value="off">Off</option>
+        </select>
+        <span class="sync-break" aria-hidden="true"></span>
+        <label class="chk"><input type="checkbox" id="fold" checked> Half / double</label>
+        <button id="resync" class="icon-btn" title="Resync" aria-label="Resync">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4V1L7 6l5 5V7a5 5 0 1 1-4.9 6h-2.02A7 7 0 1 0 17.65 6.35z"/></svg>
+        </button>
+        <div id="syncInfo" class="sync-status"></div>
+      </div>
+
+      <div class="sliders">
+        <label class="slider-field">Song
+          <input type="range" id="roopVol" min="0" max="1" step="0.01" value="0.8">
+          <output id="roopVolOut"></output>
+        </label>
+        <label class="slider-field">Beat
+          <input type="range" id="beatVol" min="0" max="1" step="0.01" value="0.8">
+          <output id="beatVolOut"></output>
+        </label>
+        <label class="slider-field">Rate
+          <input type="range" id="rate" min="0.8" max="1.2" step="0.005" value="1">
+          <output id="rateOut"></output>
+        </label>
+        <label class="slider-field">Low-pass
+          <input type="range" id="lpf" min="0" max="1" step="0.001" value="1">
+          <output id="lpfOut"></output>
+        </label>
+        <label class="slider-field">High-pass
+          <input type="range" id="hpf" min="0" max="1" step="0.001" value="0">
+          <output id="hpfOut"></output>
+        </label>
+        <div class="slider-field slider-actions-cell">
+          <span class="slider-actions-label">Options</span>
+          <div class="rate-actions">
+            <label class="chk"><input type="checkbox" id="autoNorm" checked> Auto level</label>
+            <button id="reset" class="btn tonal">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="favs" id="favPanel">
+    <div class="panel-head fav-head-desktop">
+      <h2>Favorites</h2>
+    </div>
+    <button type="button" class="accordion-head mobile-only" id="favToggle" aria-expanded="false">
+      <span>Favorites</span>
+      <span class="chev" aria-hidden="true">›</span>
+    </button>
+    <div class="accordion-body" id="favBody">
+      <ul id="favList" class="fav-list"></ul>
+    </div>
+  </section>
+
+  <input type="number" id="roopBpm" hidden>
+  <input type="number" id="beatBpm" hidden>
+  <button id="roopBpmClear" hidden></button>
+  <button id="beatBpmClear" hidden></button>
+</main>
+
+<dialog id="welcome" class="modal">
+  <form method="dialog" class="modal-card">
+    <h2>Welcome to Nursery Beats</h2>
+    <ol>
+      <li>Choose a song and a beat.</li>
+      <li>Press play to loop them together.</li>
+      <li>Swap tracks while playing — they stay in sync.</li>
+      <li>Save combinations, then share the link.</li>
+    </ol>
+    <div class="modal-actions">
+      <a class="text-link" href="how-to.html">More tips</a>
+      <button value="ok" class="btn filled">Got it</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirmDel" class="modal">
+  <form method="dialog" class="modal-card">
+    <h2>Remove favorite?</h2>
+    <p id="confirmDelText">This combination will be removed.</p>
+    <div class="modal-actions">
+      <button value="cancel" class="btn tonal">Cancel</button>
+      <button value="ok" class="btn filled">Delete</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="shareDlg" class="modal">
+  <form method="dialog" class="modal-card">
+    <h2>Share mash-up</h2>
+    <textarea id="shareText" class="share-box" readonly rows="5"></textarea>
+    <div class="modal-actions">
+      <button type="button" id="shareCopy" class="btn filled">Copy</button>
+      <button value="ok" class="btn tonal">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="wheelOverlay" class="wheel-overlay" hidden>
+  <button type="button" class="wheel-backdrop" id="wheelBackdrop" aria-label="Close"></button>
+  <div class="wheel-sheet" role="dialog" aria-modal="true" aria-labelledby="wheelTitle">
+    <div class="wheel-sheet-head">
+      <button type="button" class="text-link" id="wheelCancel">Cancel</button>
+      <div class="wheel-sheet-title">
+        <strong id="wheelTitle">Song</strong>
+        <button type="button" id="wheelRandom" class="icon-btn" title="Random" aria-label="Random">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+        </button>
+      </div>
+      <button type="button" class="text-link" id="wheelDone">Done</button>
+    </div>
+    <div class="wheel" id="wheel">
+      <div class="wheel-fade wheel-fade-top" aria-hidden="true"></div>
+      <div class="wheel-fade wheel-fade-bot" aria-hidden="true"></div>
+      <div class="wheel-highlight" aria-hidden="true"></div>
+      <ul class="wheel-list" id="wheelList"></ul>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="ad-slot" aria-hidden="true"></div>
+  <div class="footer-meta">
+    <a href="https://harunaka726-coder.github.io/nursery-beats-privacy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+    <a href="https://forms.gle/KrsEiU8eES5XrrgU7" target="_blank" rel="noopener noreferrer">Contact</a>
+    <a href="https://harunakajima.com/en/" target="_blank" rel="noopener noreferrer">Other works</a>
+    <span>© 2026 Haru Nakajima</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
