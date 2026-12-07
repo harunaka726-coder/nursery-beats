@@ -1,5 +1,5 @@
 /* Nursery Beats — app-shell cache; audio/API stay network-only */
-const CACHE = 'nursery-beats-shell-v1';
+const CACHE = 'nursery-beats-shell-v2';
 const SHELL = [
   './',
   './index.html',
