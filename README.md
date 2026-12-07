@@ -32,6 +32,6 @@ Suggested hostname: `nurserybeats.harunakajima.com`
 
 ## Notes
 
-- Production build serves static audio under `/audio/roop` and `/audio/beats`, plus `/files.json`.
-- Full-length `midi_wav` previews are omitted from the Pages deploy (file size); stopped-state preview uses the loop files.
+- Production build serves static audio under `/audio/roop`, `/audio/beats`, `/audio/full`, plus `/files.json`.
+- Stopped-state song preview uses full tracks from `midi_wav` when a title→id match exists (`data/song-title-ids.json`).
 - Files over 24MB are transcoded to MP3 during `npm run build` (Pages 25MB limit).

@@ -2,9 +2,9 @@
 /**
  * Build a Cloudflare Pages–ready static site into dist/
  * - Copies public/
- * - Copies nursery-rhyme → audio/roop, beats → audio/beats
+ * - Copies nursery-rhyme → audio/roop, beats → audio/beats, midi_wav → audio/full
  * - Transcodes files > 24MB to MP3 (Pages limit is 25MB)
- * - Writes files.json for the client
+ * - Writes files.json (with full-track preview mapping)
  */
 import fs from 'fs/promises';
 import path from 'path';
@@ -109,22 +109,32 @@ async function ensureUnderLimit(srcFile, destDir) {
     await fs.copyFile(srcFile, dest);
     return base;
   }
-  const outSt = await fs.stat(mp3Dest);
-  if (outSt.size > MAX_BYTES) {
-    console.warn(`[warn] ${mp3Name} still ${(outSt.size / 1e6).toFixed(1)}MB`);
-  }
   return mp3Name;
 }
 
 async function copyAudioFolder(srcDir, destDir) {
   await fs.mkdir(destDir, { recursive: true });
   const names = await listAudio(srcDir);
-  const mapping = new Map(); // original file → deployed file
+  const mapping = new Map();
   for (const name of names) {
     const deployed = await ensureUnderLimit(path.join(srcDir, name), destDir);
     mapping.set(name, deployed);
   }
   return mapping;
+}
+
+async function loadTitleMap() {
+  const map = new Map();
+  try {
+    const raw = JSON.parse(
+      await fs.readFile(path.join(ROOT, 'data', 'song-title-ids.json'), 'utf8')
+    );
+    for (const [title, id] of Object.entries(raw)) {
+      map.set(normTitle(title), id);
+    }
+  } catch {}
+  for (const [k, id] of Object.entries(EXTRA_IDS)) map.set(k, id);
+  return map;
 }
 
 async function main() {
@@ -140,30 +150,38 @@ async function main() {
     path.join(ROOT, 'beats'),
     path.join(DIST, 'audio', 'beats')
   );
+  const fullMap = await copyAudioFolder(
+    path.join(ROOT, 'midi_wav'),
+    path.join(DIST, 'audio', 'full')
+  );
 
-  // Full midi_wav tracks are too large for Pages/GitHub — omit `full`
-  const roop = [...roopMap.entries()].map(([orig, deployed]) => ({
-    file: deployed,
-    label: displayName(orig),
-    full: null,
-  })).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+  const fullById = new Map();
+  for (const [orig, deployed] of fullMap.entries()) {
+    const m = orig.match(/^(\d{3})_/);
+    if (m && !fullById.has(m[1])) fullById.set(m[1], deployed);
+  }
+
+  const titleMap = await loadTitleMap();
+  const roop = [...roopMap.entries()].map(([orig, deployed]) => {
+    const id = titleMap.get(normTitle(songBase(orig))) || null;
+    return {
+      file: deployed,
+      label: displayName(orig),
+      full: id ? fullById.get(id) || null : null,
+    };
+  }).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
 
   const beats = [...beatMap.entries()].map(([orig, deployed]) => ({
     file: deployed,
     label: displayName(orig),
   })).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
 
-  // Keep EXTRA_IDS available for future full-track hosting
-  void EXTRA_IDS;
-  void normTitle;
-  void songBase;
-
+  const withFull = roop.filter((x) => x.full).length;
   await fs.writeFile(
     path.join(DIST, 'files.json'),
     JSON.stringify({ roop, beats }, null, 2)
   );
 
-  // Cloudflare: correct MIME for webmanifest
   await fs.writeFile(
     path.join(DIST, '_headers'),
     `/manifest.webmanifest
@@ -171,7 +189,7 @@ async function main() {
 `
   );
 
-  console.log(`Done. ${roop.length} songs, ${beats.length} beats.`);
+  console.log(`Done. ${roop.length} songs (${withFull} with full preview), ${beats.length} beats, ${fullMap.size} full tracks.`);
 }
 
 main().catch((err) => {

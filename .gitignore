@@ -6,8 +6,7 @@ Thumbs.db
 .env
 .env.*
 
-# Huge / local-only audio (exceed GitHub & Cloudflare Pages limits)
-midi_wav/
+# Local-only / unused assets
 midi/
 raw_audio/
 drums/

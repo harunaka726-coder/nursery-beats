@@ -11,6 +11,7 @@ const DIRS = {
 };
 const AUDIO_EXT = new Set(['.wav', '.mp3', '.ogg', '.m4a', '.aac', '.flac', '.webm']);
 const SONGS_JSON = path.join(ROOT, '..', 'humguesser', 'src', 'data', 'songs.json');
+const LOCAL_TITLE_IDS = path.join(ROOT, 'data', 'song-title-ids.json');
 
 const EXTRA_IDS = {
   'ten little indians': '009',
@@ -47,14 +48,18 @@ function displayName(file) {
 }
 
 async function loadTitleMap() {
+  const map = new Map();
   try {
     const songs = JSON.parse(await fs.readFile(SONGS_JSON, 'utf8'));
-    const map = new Map();
     for (const s of songs) map.set(normTitle(s.title.en), s.id);
-    return map;
   } catch {
-    return new Map();
+    try {
+      const local = JSON.parse(await fs.readFile(LOCAL_TITLE_IDS, 'utf8'));
+      for (const [title, id] of Object.entries(local)) map.set(normTitle(title), id);
+    } catch { /* empty */ }
   }
+  for (const [k, id] of Object.entries(EXTRA_IDS)) map.set(k, id);
+  return map;
 }
 
 function songBase(file) {
