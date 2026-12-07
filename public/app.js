@@ -1000,12 +1000,11 @@ function openWheelPicker(kind) {
 try { state.favorites = JSON.parse(localStorage.getItem('cb_favorites') || '[]'); } catch { state.favorites = []; }
 const saveFavs = () => { try { localStorage.setItem('cb_favorites', JSON.stringify(state.favorites)); } catch {} };
 
+const SHARE_ORIGIN = 'https://nurserybeats.harunakajima.com';
+
 function shareUrlFor(fav) {
-  // Shared links open the mix and start playback for that song + beat
-  const path = location.pathname.replace(/how-to\.html$/i, 'index.html');
-  const u = new URL(path, location.origin);
-  u.search = '';
-  u.hash = '';
+  // Shared links always point at the public site
+  const u = new URL('/', SHARE_ORIGIN);
   u.searchParams.set('song', fav.roop);
   u.searchParams.set('beat', fav.beats);
   return u.toString();
