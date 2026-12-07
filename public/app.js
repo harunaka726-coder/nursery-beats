@@ -1153,15 +1153,27 @@ async function applySharedLink() {
 
 /* ---------------- file list polling ---------------- */
 let lastListJson = '';
+async function fetchJsonList(url) {
+  const r = await fetch(url, { cache: 'no-store' });
+  if (!r.ok) return null;
+  const text = await r.text();
+  // Cloudflare Pages may return index.html (200) for missing /api/files
+  try {
+    const data = JSON.parse(text);
+    if (!data || !Array.isArray(data.roop) || !Array.isArray(data.beats)) return null;
+    return text;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchFilesPayload() {
   // Prefer live API (local server); fall back to static files.json (Cloudflare Pages)
-  try {
-    const r = await fetch('/api/files', { cache: 'no-store' });
-    if (r.ok) return await r.text();
-  } catch {}
-  const r2 = await fetch('./files.json', { cache: 'no-store' });
-  if (!r2.ok) throw new Error('files list unavailable');
-  return await r2.text();
+  const fromApi = await fetchJsonList('/api/files').catch(() => null);
+  if (fromApi) return fromApi;
+  const fromStatic = await fetchJsonList('./files.json').catch(() => null);
+  if (fromStatic) return fromStatic;
+  throw new Error('files list unavailable');
 }
 
 async function refreshFiles() {
